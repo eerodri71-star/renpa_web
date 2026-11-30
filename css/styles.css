@@ -136,3 +136,11 @@ header img{max-height:100px;object-fit:contain;background:white} .topbar-inner{m
 @media(max-width:720px){#ficha .fichaCab39{padding:5px}#ficha .fichaTabs39 button{min-height:38px}#visor #ficha{max-height:42dvh}#ficha #contenidoFicha{padding:8px 10px 10px}}
 
 @media(min-width:721px){#ficha #abrirFicha{display:none}#ficha .fichaTabs39 button{padding:12px 8px}#ficha .fichaCab39{padding:10px}}
+
+/* 3.10: control vectorial, accesible, con el mismo estilo que el menú. */
+#ficha #abrirFicha{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:1px solid #d5e4d8;border-radius:12px;background:#e7f1e9;color:#215a3c;touch-action:manipulation;}
+#abrirFicha .panelChevron310{width:24px;height:24px;display:block;transition:transform .18s ease;pointer-events:none}
+#abrirFicha[aria-expanded=true] .panelChevron310{transform:rotate(180deg)}
+#abrirFicha:focus-visible{outline:2px solid #52765b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#abrirFicha .panelChevron310{transition:none}}
+@media(min-width:721px){#ficha #abrirFicha{display:none}}
