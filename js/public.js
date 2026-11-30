@@ -3,7 +3,7 @@
  const $tabMunicipio=document.getElementById('tabMunicipio'),$tabEspacio=document.getElementById('tabEspacio'),$busquedaMunicipio=document.getElementById('busquedaMunicipio'),$busquedaEspacio=document.getElementById('busquedaEspacio'),$qEspacio=document.getElementById('qEspacio'),$sugEspacio=document.getElementById('sugerenciasEspacio');
 
  if(typeof DATOS==='undefined'){
-   $res.innerHTML='<div class="vacio">No se han encontrado los datos (RENPA_datos.js). Colócalo en la misma carpeta que este archivo.</div>';
+   $res.innerHTML='<div class="vacio">No se han podido cargar los datos. Inténtalo de nuevo más tarde.</div>';
    return;
  }
 
@@ -39,6 +39,9 @@
  const lista=Object.entries(DATOS).map(([cod,m])=>({cod,nombre:m.nombre,provincia:m.provincia,n:norm(m.nombre),ruido:m.espacios.some(e=>e.clasificacion==='RUIDO')})).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
  const grupos32=[["Legislación nacional y autonómica", [["Parque Nacional", "Parques Nacionales", "#174b32"], ["Parque Natural", "Parques Naturales", "#43864b"], ["Reserva Natural", "Reservas Naturales", "#86b85b"], ["Paraje Natural", "Parajes Naturales", "#a5aa42"], ["Paisaje Protegido", "Paisajes Protegidos", "#c4a35a"], ["Monumento Natural", "Monumentos Naturales", "#bd7841"], ["Reserva Natural Concertada", "Reservas Naturales Concertadas", "#648b78"], ["Parque Periurbano", "Parques Periurbanos", "#8dba96"]]], ["Red Natura 2000", [["ZEPA", "ZEPA", "#5287c5"], ["ZEC", "ZEC", "#319dba"]]], ["Instrumentos y acuerdos internacionales", [["Reserva Biosfera", "Reservas de la Biosfera", "#9876bd"], ["ZEPIM", "ZEPIM", "#435caa"]]], ["Otras delimitaciones cartográficas", [["LIC", "LIC", "#687b9c"], ["Espacio Natural", "Espacio Natural", "#64748b"], ["Zona de protección del Parque Nacional", "Zona de protección del Parque Nacional", "#a0a0a0"], ["Zona de protección de la Reserva Natural", "Zona de protección de la Reserva Natural", "#8b9299"], ["Zona de protección del Monumento Natural", "Zona de protección del Monumento Natural", "#a38e80"]]]];
  const tipos32=grupos32.flatMap(g=>g[1]); const tipo32=t=>tipos32.find(x=>norm(x[0])===norm(t||"")); const colorDe=t=>tipo32(t)?.[2]||"#777777"; const etiqueta32=t=>tipo32(t)?.[1]||t;
+ const grupo39=t=>grupos32.find(g=>g[1].some(x=>norm(x[0])===norm(t||'')))?.[0]||'Otras delimitaciones cartográficas';
+ const figura39=e=>etiqueta32(e.tipo)||'Otra delimitación cartográfica';
+ const clasificacion39=e=>grupo39(e.tipo)+' · '+figura39(e);
 
  let encuadre=null, punto=null, consultaId=0, precisionGPS37=null;
  let actual=null,idxActivo=-1,visibles=[],entradas=[],capaMun=null,zoom=7,centro={x:0,y:0},arrastre=null,ancho=0,alto=0,fondo='satellite';
@@ -79,7 +82,7 @@
    document.activeElement.blur();limpiarBusqueda36();filtro20=filtroInicial;registrarModo36(nuevo);
    document.getElementById('inicio').hidden=true;document.getElementById('visor').hidden=false;document.getElementById('homeBack').hidden=false;
 
-   modo=nuevo; $mapa.classList.toggle('modo-punto', nuevo==='punto'); punto=null; consultaId++; document.getElementById('busquedaPunto').hidden=nuevo!=='punto'; document.getElementById('tabPunto').classList.toggle('activo',nuevo==='punto');
+   modo=nuevo; seleccionar39(0,false); $mapa.classList.toggle('modo-punto', nuevo==='punto'); punto=null; consultaId++; document.getElementById('busquedaPunto').hidden=nuevo!=='punto'; document.getElementById('tabPunto').classList.toggle('activo',nuevo==='punto');
    actual=null;
    espacioActual=null;
    entradas=[];
@@ -108,7 +111,7 @@
    visiblesEspacio.forEach(x=>{
      const li=el('li');
      li.appendChild(el('span',null,x.espacio));
-     li.appendChild(el('small',null,x.figura+(x.tipo?' · '+x.tipo:'')));
+     li.appendChild(el('small',null,clasificacion39(x)));
      li.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse')ev.preventDefault();});li.addEventListener('click',()=>elegirEspacio(x));
      $sugEspacio.appendChild(li);
    });
@@ -116,8 +119,9 @@
  }
 
  function elegirEspacio(x){
+   seleccionar39(0);
    espacioActual=x;
-   $qEspacio.blur();$qEspacio.value=x.espacio+' · '+x.figura+(x.tipo?' · '+x.tipo:'');
+   $qEspacio.blur();$qEspacio.value=x.espacio+' · '+clasificacion39(x);
    $sugEspacio.style.display='none';
    mostrarEspacio();
  }
@@ -147,11 +151,11 @@
 
    const cab=el('div','municipio');
    cab.appendChild(el('h2',null,espacioActual.espacio));
-   cab.appendChild(el('span',null,espacioActual.figura+(espacioActual.tipo?' · '+espacioActual.tipo:'')));
+   cab.appendChild(el('span',null,clasificacion39(espacioActual)));
    $res.appendChild(cab);
-   $res.appendChild(el('p','resumen',municipiosEspacio.length+' municipios con relación registrada en los datos cartográficos.'));
+   $res.appendChild(el('p','resumen',municipiosEspacio.length+' municipios relacionados con este espacio natural.'));
 
-   if(!municipiosEspacio.length)$res.appendChild(el('div','aviso','No hay municipios con relaciones activas para este espacio.'));
+   if(!municipiosEspacio.length)$res.appendChild(el('div','aviso','No se han encontrado municipios asociados a este espacio.'));
 
    const titulo=el('h3',null,'Municipios incluidos');
    titulo.style.margin='18px 0 8px';
@@ -176,7 +180,7 @@
    $panel.innerHTML='';
    const pg=el('div','pgrupo');
    pg.appendChild(el('strong',null,'Capas visibles'));
-   pg.appendChild(el('div','pitem','■ '+espacioActual.espacio));
+   const visible39=el('label','pitem'),chk39=el('input');chk39.type='checkbox';chk39.checked=true;chk39.onchange=()=>{entradas.forEach(en=>en.activa=chk39.checked);dibujarGeometrias();};visible39.append(chk39,document.createTextNode(espacioActual.espacio));pg.appendChild(visible39);
    pg.appendChild(el('div','detalle',municipiosEspacio.length+' límites municipales resaltados'));
    $panel.appendChild(pg);
 
@@ -298,7 +302,7 @@
    t.style.marginBottom='6px';
    t.appendChild(el('strong',null,e.espacio));
    t.appendChild(el('br'));
-   t.appendChild(document.createTextNode(e.figura+(e.tipo?' ('+e.tipo+')':'')));
+   t.appendChild(document.createTextNode(clasificacion39(e)));
    if(modo==='municipio' && e.pct_municipio!=null && Number.isFinite(Number(e.pct_municipio))){t.appendChild(el('br'));t.appendChild(document.createTextNode(fmt(e.pct_municipio)+' % del municipio · '+fmt(e.solape_ha)+' ha'));}
    cont.appendChild(t);
  }
@@ -482,7 +486,7 @@
    $panel.innerHTML='';
    const grupos={};
    entradas.forEach(en=>{
-     const n=en.ruido?'Solapes descartados (ruido)':etiqueta32(en.e.tipo);
+     const n=en.ruido?'Delimitaciones pendientes de revisión':etiqueta32(en.e.tipo);
      (grupos[n]=grupos[n]||[]).push(en);
    });
 
@@ -521,7 +525,7 @@
        sw.style.background=en.color;
        fila.appendChild(c);
        fila.appendChild(sw);
-       fila.appendChild(document.createTextNode(en.e.espacio+(en.e.tipo?' ('+en.e.tipo+')':'')));
+       fila.appendChild(document.createTextNode(en.e.espacio));
        if(modo==='municipio' && en.e.pct_municipio!=null && Number.isFinite(Number(en.e.pct_municipio))) fila.appendChild(el('small',null,fmt(en.e.pct_municipio)+' %'));
        bloque.appendChild(fila);
        hijos.push({checked:true,en,c});
@@ -575,7 +579,7 @@
 
    item('#111','Límite municipal','solid');
    [...figuras].sort().forEach(f=>item(colorDe(f),etiqueta32(f)));
-   if(hayRuido)item('#d62828','Solape descartado (ruido)','dashed');
+   if(hayRuido)item('#d62828','Delimitación pendiente de revisión','dashed');
    cerrarPopup();
    dibujarGeometrias();
  }
@@ -614,6 +618,7 @@
  }
 
  function elegir(m){
+   seleccionar39(0);
    $q.blur();$q.value=m.nombre;
    $sug.style.display='none';
    actual=m.cod;
@@ -645,9 +650,9 @@
    
 
    const grupos={};
-   espacios.forEach(e=>(grupos[e.figura]=grupos[e.figura]||[]).push(e));
+   espacios.forEach(e=>{const grupo=grupo39(e.tipo);(grupos[grupo]=grupos[grupo]||[]).push(e);});
 
-   Object.keys(grupos).sort((a,b)=>a.localeCompare(b,'es')).forEach(fig=>{
+   grupos32.map(g=>g[0]).filter(g=>grupos[g]).forEach(fig=>{
      const g=el('div','grupo');
      g.appendChild(el('h3',null,fig));
 
@@ -659,7 +664,7 @@
 
        const fila=el('div','fila'),izq=el('div');
        izq.appendChild(el('span','nombre',e.espacio));
-       if(e.tipo)izq.appendChild(el('span','tipo',e.tipo));
+       if(e.tipo)izq.appendChild(el('span','tipo',figura39(e)));
        fila.appendChild(izq);
        fila.appendChild(el('span','pct',fmt(e.pct_municipio)+' % del municipio'));
        card.appendChild(fila);
@@ -754,8 +759,16 @@
 
  function vistaInicial(){ $mapaCont.style.display='block'; $panel.innerHTML='';$leyenda.innerHTML=''; requestAnimationFrame(()=>{if(actual||espacioActual||punto||modo==='explorar'||(modo==='provincia'&&provincia20))return;ancho=$mapa.clientWidth;alto=$mapa.clientHeight;zoom=7;centro=merc(-4.6,37.5);encuadre={zoom,centro:{...centro}};dibujarGeometrias();}); }
  const ficha=document.getElementById('ficha'), abrir=document.getElementById('abrirFicha'), contenido=document.getElementById('contenidoFicha');
- contenido.append($panel,$leyenda); function desplegar(on){ficha.classList.toggle('abierta',on);abrir.setAttribute('aria-expanded',String(on));abrir.textContent=matchMedia('(min-width:721px)').matches?'Resultados':(on?'Resultados ⌄':'Resultados ⌃');} abrir.onclick=()=>desplegar(!ficha.classList.contains('abierta'));
- new MutationObserver(()=>{if(modo==='explorar')desplegar(false);else if($res.children.length)desplegar(true);else desplegar(false);}).observe($res,{childList:true});
+ const capas39=document.getElementById('capas39'), ajustes39=document.getElementById('ajustesMapa39'), tabs39=[document.getElementById('tabResultados39'),document.getElementById('tabCapas39')];
+ const mapaControles39=document.querySelector('.mapaControles');ajustes39.append(mapaControles39);capas39.append($panel,$leyenda);
+ document.getElementById('leyenda39').textContent='Puedes usar el filtro de figuras situado junto al buscador.';
+ let pestana39=0;
+ function desplegar(on){ficha.classList.toggle('abierta',on);abrir.setAttribute('aria-expanded',String(on));abrir.setAttribute('aria-label',on?'Cerrar panel':'Abrir panel');abrir.textContent=on?'⌄':'⌃';}
+ function seleccionar39(i,abrirPanel=true){pestana39=i;$res.hidden=i!==0;capas39.hidden=i!==1;tabs39.forEach((b,j)=>{b.setAttribute('aria-selected',String(j===i));b.tabIndex=j===i?0:-1;});if(abrirPanel)desplegar(true);ficha.scrollTop=0;}
+ tabs39.forEach((b,i)=>{b.onclick=()=>seleccionar39(i);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?1:1-i;seleccionar39(j);tabs39[j].focus();}};});
+ abrir.onclick=()=>desplegar(!ficha.classList.contains('abierta'));
+ new MutationObserver(()=>{if(pestana39===1)return;if(modo==='explorar')desplegar(!!filtro20);else if(modo==='provincia'&&!provincia20)desplegar(false);else desplegar(!!$res.children.length);}).observe($res,{childList:true});
+
  document.getElementById('tabPunto').onclick=()=>cambiarModo('punto');
  function parsePunto(t){t=t.trim();let m; m=t.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/)||t.match(/^\s*(-?\d+,\d+)\s*;\s*(-?\d+,\d+)\s*$/);if(!m)throw Error('Introduce latitud, longitud en grados decimales.');let lat=Number(m[1].replace(',','.')),lon=Number(m[2].replace(',','.'));if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error('Coordenadas fuera de rango.');return [lon,lat];}
  const error=document.getElementById('errorPunto');
@@ -763,7 +776,7 @@
  qPunto36.addEventListener('focus',()=>{qPunto36.value='';limpiarResultado36();});
  qPunto36.addEventListener('click',()=>{if(punto){qPunto36.value='';limpiarResultado36();}});
  document.getElementById('formPunto').onsubmit=e=>{e.preventDefault();try{consultarPunto(...parsePunto(document.getElementById('qPunto').value));}catch(e){error.textContent=e.message;}};
- async function consultarPunto(lon,lat,precision=null){if(!Number.isFinite(lon)||!Number.isFinite(lat))return;const id=++consultaId;error.textContent='Consultando cartografía original…';try{const motor=await window.RENPA_PUNTO_ORIGINAL.load();if(id!==consultaId||modo!=='punto')return;punto=[lon,lat];precisionGPS37=Number.isFinite(precision)?precision:null;entradas=[];capaMun=null;limitesExtra=[];$panel.innerHTML='';$leyenda.innerHTML='';$res.innerHTML='';const hits=motor.query(lon,lat).filter(k=>catalogoEspacios.has(k)&&acepta20(catalogoEspacios.get(k)));$res.append(el('h2',null,hits.length?'Figuras de protección en el punto':'Sin coincidencias en las capas consultadas'),el('p',null,lat.toFixed(6)+', '+lon.toFixed(6)));for(const key of hits){const x=catalogoEspacios.get(key);const card=el('div','espacio');card.append(el('strong',null,x.espacio),el('p',null,x.figura+' · '+x.tipo));const b=el('button',null,'Ver espacio completo');b.onclick=()=>{cambiarModo('espacio');elegirEspacio(x);};card.append(b);$res.append(card);entradas.push({e:{geom:window.RENPA_ESPACIOS_COMPLETOS[key],espacio:x.espacio,figura:x.figura,tipo:x.tipo},activa:true,color:colorDe(x.tipo),key});}$res.append(el('p','detalle','Consulta calculada con la cartografía original, sin simplificar, en ETRS89 / UTM 30. El mapa se representa de forma simplificada. Resultado informativo, no certificación oficial.'));if(precisionGPS37!==null)$res.append(el('p','detalle','Ubicación del dispositivo: margen de precisión estimado de '+fmt(precisionGPS37,1)+' m (95 % de confianza). Si estás cerca de un límite, verifica la ubicación.'));error.textContent='';document.activeElement.blur();ancho=$mapa.clientWidth;alto=$mapa.clientHeight;zoom=13;centro=merc(lon,lat);encuadre={zoom,centro:{...centro}};dibujarGeometrias();}catch(e){if(id===consultaId)error.textContent='No se pudo realizar la consulta. Comprueba la conexión y que los archivos de cartografía original están disponibles. No se ha usado la geometría simplificada como alternativa.';}}
+ async function consultarPunto(lon,lat,precision=null){if(!Number.isFinite(lon)||!Number.isFinite(lat))return;const id=++consultaId;error.textContent='Buscando espacios protegidos…';try{const motor=await window.RENPA_PUNTO_ORIGINAL.load();if(id!==consultaId||modo!=='punto')return;punto=[lon,lat];precisionGPS37=Number.isFinite(precision)?precision:null;entradas=[];capaMun=null;limitesExtra=[];$panel.innerHTML='';$leyenda.innerHTML='';$res.innerHTML='';const hits=motor.query(lon,lat).filter(k=>catalogoEspacios.has(k)&&acepta20(catalogoEspacios.get(k)));$res.append(el('h2',null,hits.length?'Figuras de protección en el punto':'Sin coincidencias en las capas consultadas'),el('p',null,lat.toFixed(6)+', '+lon.toFixed(6)));for(const key of hits){const x=catalogoEspacios.get(key);const card=el('div','espacio');card.append(el('strong',null,x.espacio),el('p',null,clasificacion39(x)));const b=el('button',null,'Ver espacio completo');b.onclick=()=>{cambiarModo('espacio');elegirEspacio(x);};card.append(b);$res.append(card);entradas.push({e:{geom:window.RENPA_ESPACIOS_COMPLETOS[key],espacio:x.espacio,figura:x.figura,tipo:x.tipo},activa:true,color:colorDe(x.tipo),key});}$res.append(el('p','detalle','La consulta es informativa. Si el punto está cerca del límite de un espacio protegido, consulta la cartografía oficial.'));if(precisionGPS37!==null)$res.append(el('p','detalle','Precisión aproximada de tu ubicación: '+fmt(precisionGPS37,1)+' m. Si estás cerca de un límite, verifica la ubicación.'));construirPanel();error.textContent='';document.activeElement.blur();ancho=$mapa.clientWidth;alto=$mapa.clientHeight;zoom=13;centro=merc(lon,lat);encuadre={zoom,centro:{...centro}};dibujarGeometrias();}catch(e){if(id===consultaId)error.textContent='No se ha podido consultar esta ubicación. Comprueba tu conexión e inténtalo de nuevo.';}}
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(ancho&&alto)dibujarGeometrias();}).observe($mapa);
  const areasProvincia21={"Almería": 876728.4632681584, "Cádiz": 744493.7462746189, "Córdoba": 1376966.32801331, "Granada": 1263619.6413712173, "Huelva": 1015159.389310151, "Jaén": 1348391.3208853982, "Málaga": 730680.5025920875, "Sevilla": 1404146.8767903245};
  function nombreCSV21(){const n=modo==='municipio'?DATOS[actual]?.nombre:modo==='espacio'? [espacioActual?.espacio,espacioActual?.tipo].filter(Boolean).join('_'):modo==='provincia'?provincia20:modo==='punto'&&punto?punto.slice().reverse().map(v=>Number(v).toFixed(6)).join('_'):'Andalucia';return ['RENPA',modo,n||'consulta',filtro20].filter(Boolean).map(v=>norm(v).replace(/[^a-z0-9.-]+/g,'_')).join('_')+'.csv'}
@@ -771,12 +784,12 @@
  const extra20=document.getElementById('extra20');
  function acepta20(e){return e&&(!filtro20||norm(e.tipo)===norm(filtro20))}
  function filas20(){return Object.entries(DATOS).flatMap(([cod,m])=>m.espacios.filter(e=>visiblePublico(cod,e)&&acepta20(e)).map(e=>({cod,m,e}))).filter(r=>modo==='municipio'?r.cod===actual:modo==='espacio'?espacioActual&&claveRelacion(r.cod,r.e).slice(r.cod.length+2)===espacioActual.key:modo==='provincia'?r.m.provincia===provincia20:modo==='punto'?false:true)}
- function exportar20(){let rows=[['Provincia','Municipio','Código','Espacio','Grupo','Figura','Hectáreas','% municipio','% espacio'],...filas20().map(({cod,m,e})=>[m.provincia,m.nombre,cod,e.espacio,e.figura,e.tipo,e.solape_ha,e.pct_municipio,e.pct_espacio])];if(modo==='punto')rows=[['Latitud','Longitud','Espacio','Figura'],...entradas.filter(x=>acepta20(x.e)).map(x=>[punto[1],punto[0],x.e.espacio,x.e.tipo])];if(modo==='provincia'){rows[0].push('% provincia (relación municipal)');for(let i=1;i<rows.length;i++)rows[i].push(100*Number(rows[i][6])/areasProvincia21[provincia20]);}const b=new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^(?=[=+@-][^0-9])/g,"'")+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=el('a');a.href=URL.createObjectURL(b);a.download=nombreCSV21();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+ function exportar20(){let rows=[['Provincia','Municipio','Código','Espacio','Grupo','Figura','Hectáreas','% municipio','% espacio'],...filas20().map(({cod,m,e})=>[m.provincia,m.nombre,cod,e.espacio,grupo39(e.tipo),figura39(e),e.solape_ha,e.pct_municipio,e.pct_espacio])];if(modo==='punto')rows=[['Latitud','Longitud','Espacio','Figura'],...entradas.filter(x=>acepta20(x.e)).map(x=>[punto[1],punto[0],x.e.espacio,figura39(x.e)])];if(modo==='provincia'){rows[0].push('% provincia (relación municipal)');for(let i=1;i<rows.length;i++)rows[i].push(100*Number(rows[i][6])/areasProvincia21[provincia20]);}const b=new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^(?=[=+@-][^0-9])/g,"'")+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=el('a');a.href=URL.createObjectURL(b);a.download=nombreCSV21();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
  function consulta20(){return {modo,cod:actual,key:espacioActual?.key,punto,provincia:provincia20,filtro:filtro20}}
  function abrir20(q){cambiarModo(q.modo,q.filtro||'');if(q.modo==='municipio'&&DATOS[q.cod])elegir({cod:q.cod,nombre:DATOS[q.cod].nombre});if(q.modo==='espacio'&&catalogoEspacios.has(q.key))elegirEspacio(catalogoEspacios.get(q.key));if(q.modo==='punto'&&q.punto)consultarPunto(...q.punto);if(q.modo==='provincia'){provincia20=q.provincia;const p=extra20.querySelector('.prov33 input');if(p)p.value=provincia20;territorio20()}}
  function favoritos20(){try{return JSON.parse(localStorage.getItem('renpa_favoritos20')||'[]')}catch(e){return []}}
  function pintarFav20(){const box=document.getElementById('favoritos20');if(!box)return;box.replaceChildren(el('strong',null,'Mis favoritos'));favoritos20().forEach((q,i)=>{const b=el('button',null,q.nombre);b.onclick=()=>abrir20(q);const x=el('button',null,'×');x.setAttribute('aria-label','Eliminar '+q.nombre);x.onclick=()=>{const a=favoritos20();a.splice(i,1);localStorage.setItem('renpa_favoritos20',JSON.stringify(a));pintarFav20()};box.append(b,x)})}
- function territorio20(){const rows=filas20(), keys=new Set(rows.map(r=>claveRelacion(r.cod,r.e).slice(r.cod.length+2)));if(modo==='explorar')for(const k of catalogoEspacios.keys())keys.add(k);entradas=[...keys].map(key=>{const x=catalogoEspacios.get(key);return {key,e:{...x,geom:window.RENPA_ESPACIOS_COMPLETOS[key]},activa:true,color:colorDe(x.tipo)}}).filter(x=>x.e.geom&&acepta20(x.e));$res.replaceChildren(el('h2',null,modo==='provincia'?provincia20:'Explorar Andalucía'));if(modo==='provincia')$res.append(el('p','detalle','Superficie provincial: '+areasProvincia21[provincia20].toLocaleString('es-ES',{maximumFractionDigits:2})+' ha. Porcentajes calculados con las relaciones municipales admitidas; no sumar entre figuras.'));if(modo==='explorar')$res.append(el('p','detalle','Selecciona una figura de protección para filtrar el mapa. Pulsa sobre un espacio para identificarlo.'));if(modo==='provincia'||(modo==='explorar'&&filtro20))for(const en of entradas){const b=el('button',null,en.e.espacio+' · '+en.e.tipo);b.onclick=()=>{cambiarModo('espacio');elegirEspacio(catalogoEspacios.get(en.key))};const c=el('div','espacio');c.append(b);if(modo==='provincia'){const rr=rows.filter(r=>claveRelacion(r.cod,r.e).slice(r.cod.length+2)===en.key);const ha=rr.reduce((a,r)=>a+Number(r.e.solape_ha||0),0),pe=rr.reduce((a,r)=>a+Number(r.e.pct_espacio||0),0),pp=100*ha/areasProvincia21[provincia20];const fmt=v=>v.toLocaleString('es-ES',{maximumFractionDigits:2});c.append(el('div','detalle',fmt(ha)+' ha · '+fmt(pp)+' % de la provincia · '+fmt(pe)+' % del espacio'));} $res.append(c)}if(modo==='provincia'){resumen3();construirPanel();}else{$panel.replaceChildren();$leyenda.replaceChildren();}requestAnimationFrame(()=>{ancho=$mapa.clientWidth;alto=$mapa.clientHeight;zoom=7;centro=merc(-4.6,37.5);encuadre={zoom,centro:{...centro}};dibujarGeometrias()})}
+ function territorio20(){const rows=filas20(), keys=new Set(rows.map(r=>claveRelacion(r.cod,r.e).slice(r.cod.length+2)));if(modo==='explorar')for(const k of catalogoEspacios.keys())keys.add(k);entradas=[...keys].map(key=>{const x=catalogoEspacios.get(key);return {key,e:{...x,geom:window.RENPA_ESPACIOS_COMPLETOS[key]},activa:true,color:colorDe(x.tipo)}}).filter(x=>x.e.geom&&acepta20(x.e));$res.replaceChildren(el('h2',null,modo==='provincia'?provincia20:'Explorar Andalucía'));if(modo==='provincia')$res.append(el('p','detalle','Superficie provincial: '+areasProvincia21[provincia20].toLocaleString('es-ES',{maximumFractionDigits:2})+' ha.'));if(modo==='explorar')$res.append(el('p','detalle','Selecciona una figura de protección para filtrar el mapa. Pulsa sobre un espacio para identificarlo.'));if(modo==='provincia'||(modo==='explorar'&&filtro20))for(const en of entradas){const b=el('button',null,en.e.espacio+' · '+figura39(en.e));b.onclick=()=>{cambiarModo('espacio');elegirEspacio(catalogoEspacios.get(en.key))};const c=el('div','espacio');c.append(b,el('div','detalle',grupo39(en.e.tipo)));if(modo==='provincia'){const rr=rows.filter(r=>claveRelacion(r.cod,r.e).slice(r.cod.length+2)===en.key);const ha=rr.reduce((a,r)=>a+Number(r.e.solape_ha||0),0),pe=rr.reduce((a,r)=>a+Number(r.e.pct_espacio||0),0),pp=100*ha/areasProvincia21[provincia20];const fmt=v=>v.toLocaleString('es-ES',{maximumFractionDigits:2});c.append(el('div','detalle',fmt(ha)+' ha · '+fmt(pp)+' % de la provincia · '+fmt(pe)+' % del espacio'));} $res.append(c)}if(modo==='provincia'){resumen3();construirPanel();}else{if(filtro20)construirPanel();else $panel.replaceChildren();$leyenda.replaceChildren();}requestAnimationFrame(()=>{ancho=$mapa.clientWidth;alto=$mapa.clientHeight;zoom=7;centro=merc(-4.6,37.5);encuadre={zoom,centro:{...centro}};dibujarGeometrias()})}
 function resumen3(){
  const ids=modo==='municipio'&&actual?[actual]:modo==='provincia'?Object.keys(DATOS).filter(k=>DATOS[k].provincia===provincia20):[];
  if(!ids.length)return;
@@ -785,17 +798,17 @@ function resumen3(){
  const cab=$res.firstElementChild;if(cab)cab.after(box);else $res.append(box);
  try{
   const {total,protegida:ha,porcentaje:pct,figuras:fig}=window.RENPA_CALCULAR_ESTADISTICAS(ids,DATOS,visiblePublico,filtro20);
-  const datos=el('div','stats34datos');const a=el('div'),b=el('div');a.append(el('small',null,'Superficie territorial'),el('strong',null,fmt(total)+' ha'));b.append(el('small',null,filtro20?'Superficie de la figura seleccionada':'Superficie protegida sin duplicidades'),el('strong',null,fmt(ha)+' ha'));datos.append(a,b);box.append(datos);
-  const graph=el('div','stats34graph'),ring=el('div','ring3',fmt(pct)+' %');ring.style.background=`conic-gradient(#2f6b3a ${Math.max(0,Math.min(100,pct))}%,#dce5dc 0)`;ring.setAttribute('aria-label',fmt(pct)+' % del territorio');graph.append(ring,el('div','detalle','Porcentaje del territorio ocupado por las relaciones admitidas'+(filtro20?' de '+etiqueta32(filtro20):'')+'.'));box.append(graph);
-  const rows=[['Concepto','Hectáreas','% territorio'],['Superficie territorial',total,100],['Unión de relaciones admitidas',ha,pct]];
+  const datos=el('div','stats34datos');const a=el('div'),b=el('div');a.append(el('small',null,'Superficie territorial'),el('strong',null,fmt(total)+' ha'));b.append(el('small',null,filtro20?'Superficie de la figura seleccionada':'Superficie protegida'),el('strong',null,fmt(ha)+' ha'));datos.append(a,b);box.append(datos);
+  const graph=el('div','stats34graph'),ring=el('div','ring3',fmt(pct)+' %');ring.style.background=`conic-gradient(#2f6b3a ${Math.max(0,Math.min(100,pct))}%,#dce5dc 0)`;ring.setAttribute('aria-label',fmt(pct)+' % del territorio');graph.append(ring,el('div','detalle',filtro20?'Porcentaje del territorio ocupado por '+etiqueta32(filtro20)+'.':'Porcentaje del territorio que se encuentra dentro de espacios protegidos.'));box.append(graph);
+  const rows=[['Concepto','Hectáreas','% territorio'],['Superficie territorial',total,100],['Superficie protegida',ha,pct]];
   if(Object.keys(fig).length){box.append(el('h4',null,'Superficie por figura de protección'));for(const [f,n] of Object.entries(fig).sort((a,b)=>b[1]-a[1])){const p=total?100*n/total:0;const item=el('div','stats34figure'),line=el('div','stats34line'),label=el('span',null,etiqueta32(f)),val=el('span',null,fmt(p)+' %');line.append(label,val);const track=el('div','barra'),bar=el('div');bar.style.width=Math.max(0,Math.min(100,p))+'%';bar.style.background=colorDe(f);track.append(bar);item.append(line,track,el('small',null,fmt(n)+' ha'));box.append(item);rows.push([etiqueta32(f),n,p]);}}
-  box.append(el('small','stats34nota','Cálculo actualizado con las correcciones cargadas. Las superficies por figura pueden superponerse; el total protegido no las duplica.'));
+  box.append(el('small','stats34nota','Un mismo lugar puede pertenecer a varias figuras de protección. Su superficie se cuenta una sola vez en el total.'));
   const btn=el('button',null,'CSV estadísticas');btn.type='button';btn.onclick=()=>descargar3('\ufeff'+rows.map((r,i)=>r.map(v=>typeof v==='number'?v.toFixed(6).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),nombreCSV21().replace('.csv','_estadisticas.csv'),'text/csv;charset=utf-8');box.append(btn);
- }catch(e){console.error('RENPA: estadísticas',e);box.append(el('p','aviso','No ha sido posible calcular el resumen territorial. Comprueba que todos los archivos de esta versión están actualizados.'));}
+ }catch(e){console.error('RENPA: estadísticas',e);box.append(el('p','aviso','No se ha podido mostrar el resumen territorial. Inténtalo de nuevo más tarde.'));}
 }
 function descargar3(data,name,type){const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 
- function configurar20(n){extra20.hidden=false;extra20.replaceChildren();const sel=el('select');sel.setAttribute('aria-label','Figura de protección');sel.append(new Option('Todas las figuras',''));const disponibles=[...new Set(listaEspacios.map(x=>x.tipo))]; for(const [nombre,tipos] of grupos32){const grupo=el('optgroup');grupo.label=nombre;for(const [tipo,label] of tipos){const real=disponibles.find(t=>norm(t)===norm(tipo));if(real)grupo.append(new Option(label,real));}if(grupo.children.length)sel.append(grupo);}const otros=disponibles.filter(t=>!tipo32(t));if(otros.length){const g=el('optgroup');g.label='Otras delimitaciones cartográficas';otros.forEach(t=>g.append(new Option(t,t)));sel.append(g);}sel.value=filtro20;sel.onchange=()=>{filtro20=sel.value;if(actual)mostrar();else if(punto)consultarPunto(...punto,precisionGPS37);else if((n==='provincia'&&provincia20)||n==='explorar')territorio20();else if(n==='espacio'){if(espacioActual&&!acepta20(espacioActual)){espacioActual=null;entradas=[];limitesExtra=[];capaMun=null;$res.replaceChildren();$panel.replaceChildren();$leyenda.replaceChildren();$qEspacio.value='';dibujarGeometrias();}else if(espacioActual)mostrarEspacio();sugerirEspacios();}else dibujarGeometrias()};sel.className='figura33';extra20.append(sel);const op=el('input');op.type='range';op.min=0;op.max=100;op.value=opacidad20*100;op.setAttribute('aria-label','Transparencia');op.oninput=()=>{opacidad20=op.value/100;dibujarGeometrias()};extra20.append(el('span',null,'Opacidad'),op);function boton(t,f){const b=el('button',null,t);b.onclick=f;extra20.append(b)}boton('CSV',exportar20);boton('Compartir',async()=>{const u=new URL(location.href);u.searchParams.set('consulta',JSON.stringify(consulta20()));try{if(navigator.share)await navigator.share({url:u.href});else if(navigator.clipboard)await navigator.clipboard.writeText(u.href);else prompt('Copia el enlace',u.href)}catch(e){}});boton('☆ Guardar',()=>{const q=consulta20();q.nombre=DATOS[actual]?.nombre||espacioActual?.espacio||provincia20||(punto?punto.slice().reverse().join(', '):'Explorar Andalucía');const a=favoritos20();a.push(q);localStorage.setItem('renpa_favoritos20',JSON.stringify(a));pintarFav20()});if(n==='provincia'){const nombres=[...new Set(lista.map(x=>x.provincia))].sort();const wrap=el('div','prov33');const p=el('input');p.placeholder='Escribe el nombre de una provincia…';p.setAttribute('aria-label','Buscar provincia');p.autocomplete='off';p.value=provincia20;const ul=el('ul','provSug33');ul.hidden=true;const elegirP=v=>{provincia20=v;p.value=v;ul.hidden=true;p.blur();territorio20()};const sugerirP=()=>{ul.replaceChildren();nombres.filter(v=>norm(v).includes(norm(p.value))).forEach(v=>{const li=el('li',null,v);li.onmousedown=e=>{e.preventDefault();elegirP(v)};ul.append(li)});ul.hidden=!ul.children.length};p.oninput=sugerirP;p.onfocus=()=>{p.value='';limpiarResultado36();sugerirP()};p.onclick=()=>{if(provincia20){p.value='';limpiarResultado36();sugerirP()}};p.onblur=()=>setTimeout(()=>ul.hidden=true,150);p.onkeydown=e=>{if(e.key==='Enter'&&ul.firstChild){e.preventDefault();elegirP(ul.firstChild.textContent)}if(e.key==='Escape')ul.hidden=true};wrap.append(p,ul);extra20.prepend(wrap);if(provincia20)territorio20();else $res.append(el('p','detalle','Selecciona una provincia para consultar su territorio.'))}if(n==='explorar')territorio20()}
+ function configurar20(n){extra20.hidden=false;extra20.replaceChildren();const sel=el('select');sel.setAttribute('aria-label','Figura de protección');sel.append(new Option('Todas las figuras',''));const disponibles=[...new Set(listaEspacios.map(x=>x.tipo))]; for(const [nombre,tipos] of grupos32){const grupo=el('optgroup');grupo.label=nombre;for(const [tipo,label] of tipos){const real=disponibles.find(t=>norm(t)===norm(tipo));if(real)grupo.append(new Option(label,real));}if(grupo.children.length)sel.append(grupo);}const otros=disponibles.filter(t=>!tipo32(t));if(otros.length){const g=el('optgroup');g.label='Otras delimitaciones cartográficas';otros.forEach(t=>g.append(new Option(t,t)));sel.append(g);}sel.value=filtro20;sel.onchange=()=>{filtro20=sel.value;if(actual)mostrar();else if(punto)consultarPunto(...punto,precisionGPS37);else if((n==='provincia'&&provincia20)||n==='explorar')territorio20();else if(n==='espacio'){if(espacioActual&&!acepta20(espacioActual)){espacioActual=null;entradas=[];limitesExtra=[];capaMun=null;$res.replaceChildren();$panel.replaceChildren();$leyenda.replaceChildren();$qEspacio.value='';dibujarGeometrias();}else if(espacioActual)mostrarEspacio();sugerirEspacios();}else dibujarGeometrias()};sel.className='figura33';extra20.append(sel);const op=el('input');op.type='range';op.min=0;op.max=100;op.value=opacidad20*100;op.setAttribute('aria-label','Transparencia');op.oninput=()=>{opacidad20=op.value/100;dibujarGeometrias()};ajustes39.querySelector('.opacidad39')?.remove();const opWrap=el('label','opacidad39','Opacidad de los espacios');opWrap.append(op);ajustes39.append(opWrap);function boton(t,f){const b=el('button',null,t);b.onclick=f;extra20.append(b)}boton('CSV',exportar20);boton('Compartir',async()=>{const u=new URL(location.href);u.searchParams.set('consulta',JSON.stringify(consulta20()));try{if(navigator.share)await navigator.share({url:u.href});else if(navigator.clipboard)await navigator.clipboard.writeText(u.href);else prompt('Copia el enlace',u.href)}catch(e){}});boton('☆ Guardar',()=>{const q=consulta20();q.nombre=DATOS[actual]?.nombre||espacioActual?.espacio||provincia20||(punto?punto.slice().reverse().join(', '):'Explorar Andalucía');const a=favoritos20();a.push(q);localStorage.setItem('renpa_favoritos20',JSON.stringify(a));pintarFav20()});if(n==='provincia'){const nombres=[...new Set(lista.map(x=>x.provincia))].sort();const wrap=el('div','prov33');const p=el('input');p.placeholder='Escribe el nombre de una provincia…';p.setAttribute('aria-label','Buscar provincia');p.autocomplete='off';p.value=provincia20;const ul=el('ul','provSug33');ul.hidden=true;const elegirP=v=>{provincia20=v;p.value=v;ul.hidden=true;p.blur();territorio20()};const sugerirP=()=>{ul.replaceChildren();nombres.filter(v=>norm(v).includes(norm(p.value))).forEach(v=>{const li=el('li',null,v);li.onmousedown=e=>{e.preventDefault();elegirP(v)};ul.append(li)});ul.hidden=!ul.children.length};p.oninput=sugerirP;p.onfocus=()=>{p.value='';limpiarResultado36();sugerirP()};p.onclick=()=>{if(provincia20){p.value='';limpiarResultado36();sugerirP()}};p.onblur=()=>setTimeout(()=>ul.hidden=true,150);p.onkeydown=e=>{if(e.key==='Enter'&&ul.firstChild){e.preventDefault();elegirP(ul.firstChild.textContent)}if(e.key==='Escape')ul.hidden=true};wrap.append(p,ul);extra20.prepend(wrap);if(provincia20)territorio20();else $res.append(el('p','detalle','Selecciona una provincia para consultar su territorio.'))}if(n==='explorar')territorio20()}
  document.getElementById('gps20').onclick=()=>{if(!navigator.geolocation){error.textContent='GPS no disponible';return}const gpsId=++consultaId;error.textContent='Buscando ubicación…';navigator.geolocation.getCurrentPosition(p=>{if(modo==='punto'&&gpsId===consultaId){document.getElementById('qPunto').value=p.coords.latitude+', '+p.coords.longitude;consultarPunto(p.coords.longitude,p.coords.latitude,p.coords.accuracy)}},e=>{if(gpsId===consultaId)error.textContent='No se pudo obtener la ubicación: '+e.message},{enableHighAccuracy:true,timeout:15000})};pintarFav20();
 
  document.querySelectorAll('#homeChoices button').forEach(b=>{b.disabled=false;b.onclick=()=>cambiarModo(b.dataset.mode)});

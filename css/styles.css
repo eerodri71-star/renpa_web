@@ -119,3 +119,20 @@ header img{max-height:100px;object-fit:contain;background:white} .topbar-inner{m
 #tutorialCard #tutorialSkip{grid-column:1/-1;grid-row:2;min-height:36px;color:#526b58;text-decoration:underline}
 @media(min-width:480px){#tutorialCard .tutorialActions{grid-template-columns:repeat(3,minmax(0,1fr))}#tutorialCard #tutorialSkip{grid-column:1;grid-row:1;min-height:44px}}
 @media(max-height:420px){#tutorialCard{gap:6px;padding:10px}#tutorialCard .tutorialActions{padding-top:5px;grid-template-columns:repeat(3,minmax(0,1fr))}#tutorialCard #tutorialSkip{grid-column:1;grid-row:1;min-height:44px}#tutorialCard h2{font-size:18px}}
+
+/* RENPA 3.9: resultados y capas. */
+#resultado[hidden],#capas39[hidden]{display:none!important}
+#ficha .fichaCab39{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #d9e4db;border-radius:15px 15px 0 0}
+.fichaTabs39{display:flex;flex:1;min-width:0;gap:4px;padding:3px;border-radius:12px;background:#eef3ee}
+.fichaTabs39 button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;border:1px solid transparent;border-radius:9px;padding:9px 5px;color:#496452;background:transparent;font:600 14px/1.2 system-ui;cursor:pointer}
+.fichaTabs39 button[aria-selected=true]{background:#fff;color:#245b35;border-color:#d5e4d8;box-shadow:0 1px 3px #183f2e12}
+.fichaTabs39 svg{width:18px;height:18px;flex-shrink:0}
+#ficha #abrirFicha{position:static;width:36px;flex:0 0 36px;padding:7px;border:1px solid #d5e4d8;border-radius:9px;color:#245b35;background:#fff;cursor:pointer;font-size:19px;text-align:center}
+#ficha #resultado{margin-top:0}#capas39{padding:10px 0 6px}#capas39 h3{margin:0 0 12px;color:#215a3c}
+#ajustesMapa39{display:grid;gap:12px;padding:12px;background:#f2f7f2;border:1px solid #dce8df;border-radius:12px;margin-bottom:12px}
+#ajustesMapa39 .mapaControles{display:flex;gap:8px;margin:0;align-items:center}#ajustesMapa39 .mapaControles>span{display:none}#ajustesMapa39 .mapaControles select{flex:1;min-width:0}
+.opacidad39{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#46634e;font-size:13px}.opacidad39 input{min-width:0;width:45%;accent-color:#2f6b3a}
+#leyenda39{font-size:13px;color:#526b58;margin:8px 0}#capas39 #capasPanel{grid-template-columns:minmax(0,1fr)}
+@media(max-width:720px){#ficha .fichaCab39{padding:5px}#ficha .fichaTabs39 button{min-height:38px}#visor #ficha{max-height:42dvh}#ficha #contenidoFicha{padding:8px 10px 10px}}
+
+@media(min-width:721px){#ficha #abrirFicha{display:none}#ficha .fichaTabs39 button{padding:12px 8px}#ficha .fichaCab39{padding:10px}}
