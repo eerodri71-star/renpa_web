@@ -21,13 +21,13 @@
 <meta name="twitter:description" content="Consulta los espacios naturales protegidos de Andalucía.">
 <meta name="twitter:image" content="https://eerodri71-star.github.io/renpa_web/icon-512.png">
 <title>RENPA · Consulta territorial</title>
-<link rel="stylesheet" href="css/styles.css?v=34">
+<link rel="stylesheet" href="css/styles.css?v=38">
 
 </head>
 <body>
 
 <header><img src="assets/cabecera.png" alt="Cabecera"></header>
-<nav class="topbar"><div class="topbar-inner"><span class="brand"><span class="brand-mark">◈</span> RENPA <small>Consulta territorial</small></span><span class="top-status"><span class="status-dot"></span> Consulta pública</span><button id="homeBack" type="button" hidden>⌂ Inicio</button><button id="tutorialHelp" type="button" aria-label="Ver tutorial">? Ayuda</button></div></nav>
+<nav class="topbar"><div class="topbar-inner"><span class="brand"><span class="brand-mark">◈</span> RENPA <small>Consulta territorial</small></span><span class="top-status"><span class="status-dot"></span> Consulta pública</span><button id="homeBack" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Inicio</span></button><button id="tutorialHelp" type="button" aria-label="Ver tutorial">? Ayuda</button></div></nav>
 <main id="inicio"><div class="section-tag">ANDALUCÍA · ESPACIOS NATURALES PROTEGIDOS</div>
 <div class="homeIntro"><img src="icon-192.png" alt="" width="64" height="64"><h1>Explora los espacios naturales protegidos de Andalucía</h1></div>
 <p>Consulta la distribución territorial de la Red de Espacios Naturales Protegidos de Andalucía (RENPA) y su relación con los municipios y ubicaciones geográficas.</p>
@@ -55,19 +55,20 @@
 
 
 
-<script src="data/estadisticas.js?v=34"></script><script src="data/RENPA_datos.js"></script>
+<script src="data/estadisticas.js?v=37"></script><script src="data/RENPA_datos.js"></script>
 <script src="data/RENPA_espacios_completos.js"></script>
 <script src="data/RENPA_geo.js"></script>
+<script src="js/punto-original.js?v=37"></script>
 <script src="config-publicacion.js"></script>
-<script src="correcciones-iniciales.js?v=34"></script>
-<script src="cargar-correcciones.js?v=34"></script>
+<script src="correcciones-iniciales.js?v=37"></script>
+<script src="cargar-correcciones.js?v=37"></script>
 <script>
 window.RENPA_CARGAR_CORRECCIONES().catch(console.error).finally(function(){
- const s=document.createElement('script');s.src='js/public.js?v=34';document.body.appendChild(s);
+ const s=document.createElement('script');s.src='js/public.js?v=37';document.body.appendChild(s);
 });
 </script>
 
 
-<script src="js/tutorial.js?v=34"></script>
+<script src="js/tutorial.js?v=38"></script>
 </body>
 </html>

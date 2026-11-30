@@ -97,3 +97,25 @@ header img{max-height:100px;object-fit:contain;background:white} .topbar-inner{m
 
 /* Resumen territorial dinámico */
 .stats3{display:grid!important;gap:12px;padding:16px;background:#fff;border:1px solid #c8dbca;border-radius:14px;margin:12px 0 18px}.stats3 h3{color:#215a3c;font-size:1.1rem;margin:0}.stats3 h4{color:#215a3c;margin:4px 0 0;font-size:.95rem}.stats34datos{display:grid;gap:8px}.stats34datos>div{display:grid;gap:3px;padding:10px;background:#f0f5ef;border-radius:9px}.stats34datos strong{font-size:1.2rem;color:#215a3c}.stats34graph{display:flex;align-items:center;gap:14px}.stats34graph .ring3{flex:0 0 112px}.stats34line{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:600}.stats34line span:last-child{white-space:nowrap}.stats34figure .barra{margin:4px 0}.stats34figure small,.stats34nota{color:#526b58}.stats34nota{line-height:1.4} .stats3 button{justify-self:start}
+
+/* 3.6: toda la ficha municipal permite navegar */
+.municipioEspacio{cursor:pointer;touch-action:pan-y}.municipioEspacio button{min-height:44px;flex:1;text-align:left;touch-action:pan-y}
+#busquedaMunicipio,#busquedaEspacio{position:relative;z-index:40}.buscador,.buscadorEspacio{position:relative;z-index:41}#sugerencias,#sugerenciasEspacio{touch-action:pan-y;overscroll-behavior:contain}
+
+/* 3.6: regreso al menu principal visible y accesible */
+#homeBack:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:8px;order:-1;background:#fff;color:#183f2e;border:1px solid #fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:750;min-height:44px;cursor:pointer;box-shadow:0 2px 8px #10261e30;flex-shrink:0}
+#homeBack:hover{background:#e7f1e9}#homeBack:focus-visible{outline:3px solid #b9e8a8;outline-offset:3px}#homeBack svg{flex-shrink:0}
+@media(max-width:720px){.topbar-inner:has(#homeBack:not([hidden])){gap:8px;padding:5px 8px}.topbar-inner:has(#homeBack:not([hidden])) .top-status{display:none}#homeBack:not([hidden]){min-height:40px;padding:8px 11px;gap:5px;font-size:.95rem}.topbar-inner:has(#homeBack:not([hidden])) .brand{margin-right:auto}}
+
+/* 3.8: tutorial adaptado al área visible, con navegación siempre accesible. */
+#tutorialOverlay{right:auto;bottom:auto;touch-action:pan-y;overscroll-behavior:contain}
+#tutorialOverlay.tutorialNoSpot{background:#10261edb}
+#tutorialCard{display:flex;flex-direction:column;gap:12px;min-height:0;max-height:calc(100% - 24px);overflow:hidden;padding:16px;overscroll-behavior:contain}
+#tutorialBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;overflow-wrap:anywhere}
+#tutorialBody:focus-visible{outline:2px solid #52765b;outline-offset:-2px;border-radius:4px}
+#tutorialCard p{margin-bottom:4px}
+#tutorialCard .tutorialActions{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border-top:1px solid #e1ebe3;padding-top:10px}
+#tutorialCard .tutorialActions button{min-width:0;white-space:normal;overflow-wrap:anywhere;margin:0;padding:8px 6px;cursor:pointer}
+#tutorialCard #tutorialSkip{grid-column:1/-1;grid-row:2;min-height:36px;color:#526b58;text-decoration:underline}
+@media(min-width:480px){#tutorialCard .tutorialActions{grid-template-columns:repeat(3,minmax(0,1fr))}#tutorialCard #tutorialSkip{grid-column:1;grid-row:1;min-height:44px}}
+@media(max-height:420px){#tutorialCard{gap:6px;padding:10px}#tutorialCard .tutorialActions{padding-top:5px;grid-template-columns:repeat(3,minmax(0,1fr))}#tutorialCard #tutorialSkip{grid-column:1;grid-row:1;min-height:44px}#tutorialCard h2{font-size:18px}}
