@@ -27,3 +27,6 @@
 #mpnaPanel .mpnaCompanyProducts{font-weight:600;color:#39734b}
 #mpnaPanel select option:disabled{color:#9aa39b;background:#f4f5f4}
 #mpnaPanel .mpnaMunOption:disabled,#mpnaPanel .mpnaMunOption:disabled:hover{color:#9aa39b;background:#f6f7f6;cursor:not-allowed;opacity:1}
+
+/* Gestos del mapa: no delegar el pellizco o arrastre al navegador. */
+#mpnaPanel .mpnaMapWrap,#mpnaMap,#mpnaMap *{touch-action:none}#mpnaMap{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

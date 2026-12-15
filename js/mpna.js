@@ -2,7 +2,7 @@
 const C=window.MPNACore, $=id=>document.getElementById(id), E=(tag,text,cls)=>{let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}, S=(tag,attrs={})=>{let e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e;};
 const colors={PN:'#257344',PA:'#b26a24',TN:'#286aa1'};
 const familyCatalog={PA:['Panes y pasteles','Embutidos y chacinas','Quesos y derivados lácteos','Vinos y licores','Productos cosméticos naturales','Artículos de corcho','Muebles y objetos de madera','Tejidos','Artículos de cuero','Objetos de cuerno y hueso','Objetos de piedra','Objetos de cerámica','Objetos metálicos','Conservas de verduras y frutas','Conservas de carnes y pescados','Miel','Sal'],PN:['Corcho','Madera','Hierbas','Legumbres y frutos secos','Aceite','Setas','Frutas y hortalizas','Huevos','Carnes y Pescados'],TN:['Alojamiento','Restauración','Turismo ecológico','Turismo activo','Intermediación turística']};
-let dataset,geo,loading,rows=[],selected='',baseView=[0,0,530,320],view=[...baseView],markerLayer,geoLayer,outlineLayer,svg,drag,move=false,touches=new Map(),pinch=null,prodIndex=new Map(),catalogRows=[];
+let dataset,geo,loading,rows=[],selected='',baseView=[0,0,530,320],view=[...baseView],markerLayer,geoLayer,outlineLayer,svg,prodIndex=new Map(),catalogRows=[];
 const panel=$('mpnaPanel'),f={prov:$('mpnaProv'),mun:$('mpnaMun'),space:$('mpnaSpace'),type:$('mpnaType'),family:$('mpnaFamily'),q:$('mpnaSearch')};
 
 // Símbolos SVG propios: misma simbología en mapa, leyenda, tarjetas y etiquetas.
@@ -50,10 +50,54 @@ function initialise(){svg=$('mpnaMap');outlineLayer=S('g');geoLayer=S('g');marke
  const border=S('path',{d:path(geo.outline),fill:'#edf4e9',stroke:'#77988a','stroke-width':'.9','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'});outlineLayer.append(border);
  for(const m of geo.municipios){let p=S('path',{d:path(m.rings),fill:'transparent',stroke:'#c3d5c9','stroke-width':'.35','fill-rule':'evenodd','vector-effect':'non-scaling-stroke','data-cod':m.cod});geoLayer.append(p);}
  let loX=Infinity,loY=Infinity,hiX=-Infinity,hiY=-Infinity;for(const m of geo.municipios)for(const p of m.rings)for(const [x,y] of p[0]){loX=Math.min(loX,x);loY=Math.min(loY,y);hiX=Math.max(hiX,x);hiY=Math.max(hiY,y);}baseView=[loX-12,loY-12,hiX-loX+24,hiY-loY+24];view=[...baseView];
- const pos=e=>{let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
- svg.addEventListener('pointerdown',e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2){let a=[...touches.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),v:[...view]};drag=null;move=true;return;}if(e.target.closest('[data-marker]'))return;drag={p:pos(e),v:[...view],id:e.pointerId};move=false;svg.setPointerCapture(e.pointerId);});
- svg.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&touches.size===2){let a=[...touches.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),factor=Math.max(.025,Math.min(3,pinch.d/d)),v=pinch.v;view=[v[0]+v[2]*(1-factor)/2,v[1]+v[3]*(1-factor)/2,v[2]*factor,v[3]*factor];drawView();return;}if(!drag)return;let p=pos(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;view[0]-=dx;view[1]-=dy;move=true;drawView();});
- const end=e=>{touches.delete(e.pointerId);drag=null;if(touches.size<2)pinch=null;};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.25:.8,pos(e));},{passive:false});
+ // Gestos sobre el SVG estable, no sobre los marcadores que se regeneran.
+ const pointers=new Map();let gesture=null,hadMotion=false,tapMarker=null,frame=0;
+ const point=e=>({x:e.clientX,y:e.clientY});
+ const world=(p,m)=>{let q=svg.createSVGPoint();q.x=p.x;q.y=p.y;return q.matrixTransform(m);};
+ const pos=e=>world(point(e),svg.getScreenCTM().inverse());
+ const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const flush=()=>{if(frame){cancelAnimationFrame(frame);frame=0;drawView();}};
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;drawView();});};
+ function begin(){
+  flush();const a=[...pointers.values()];if(!a.length){gesture=null;return;}
+  const m=svg.getScreenCTM();if(!m){gesture=null;return;}
+  const inv=m.inverse(),v=[...view],center=a.length>=2?mid(a[0],a[1]):a[0];
+  gesture={v,inv,center,anchor:world(center,inv),d:a.length>=2?Math.max(1,distance(a[0],a[1])):0};
+ }
+ svg.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!pointers.size){hadMotion=false;tapMarker=e.target.closest('[data-marker]');}
+  pointers.set(e.pointerId,point(e));
+  // Capturar ambos dedos, incluso si empiezan sobre una empresa.
+  try{svg.setPointerCapture(e.pointerId);}catch(_){}
+  if(pointers.size>=2){hadMotion=true;tapMarker=null;}
+  begin();
+ });
+ svg.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,point(e));if(!gesture)return;
+  const a=[...pointers.values()],g=gesture,v=g.v;
+  if(a.length>=2&&g.d){
+   const factor=Math.max(1/v[2],Math.min(baseView[2]*3/v[2],g.d/Math.max(1,distance(a[0],a[1]))));
+   const p=world(mid(a[0],a[1]),g.inv);
+   view=[g.anchor.x-(p.x-v[0])*factor,g.anchor.y-(p.y-v[1])*factor,v[2]*factor,v[3]*factor];
+  }else{
+   if(!hadMotion&&distance(a[0],g.center)<5)return;
+   const p=world(a[0],g.inv);view=[v[0]+g.anchor.x-p.x,v[1]+g.anchor.y-p.y,v[2],v[3]];
+  }
+  hadMotion=true;tapMarker=null;schedule();
+ });
+ function end(e){
+  if(!pointers.has(e.pointerId))return;
+  pointers.delete(e.pointerId);flush();
+  if(pointers.size){hadMotion=true;tapMarker=null;begin();return;}
+  gesture=null;
+  if(e.type==='pointerup'&&!hadMotion&&tapMarker?.isConnected)tapMarker.dispatchEvent(new Event('mpnaactivate'));
+  tapMarker=null;
+ }
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(name,end);
+ svg.addEventListener('wheel',e=>{e.preventDefault();if(pointers.size)return;flush();zoom(Math.exp(Math.max(-1,Math.min(1,e.deltaY*(e.deltaMode===1?.035:e.deltaMode===2?.7:.0025)))),pos(e));},{passive:false});
  $('mpnaZoomIn').onclick=()=>zoom(.7);$('mpnaZoomOut').onclick=()=>zoom(1.43);$('mpnaResetMap').onclick=()=>{view=[...baseView];drawView();};$('mpnaFit').onclick=fit;
  for(const [k,el] of Object.entries(f)){el.addEventListener(k==='q'?'input':'change',()=>{selected='';if(k==='mun')syncMunicipio();if(k==='type'){setFamilies();if(f.family.value&&!catalogRows.some(r=>matches(r,'family',C.norm(f.q.value),'')&&matchingProducts(r,f.family.value).length))f.family.value='';}render();if(k==='prov'||k==='mun'||k==='space')fit();});}
  renderLegend();initMunicipio();
@@ -136,7 +180,7 @@ function render(){refreshAvailability();rows=catalogRows.filter(r=>matches(r));l
 function drawMarkers(){if(!markerLayer||!svg)return;markerLayer.replaceChildren();let gmap=new Map();const pointKey=r=>Number.isFinite(r.lat)&&Number.isFinite(r.lon)?r.lat.toFixed(6)+'|'+r.lon.toFixed(6):r.x.toFixed(5)+'|'+r.y.toFixed(5);for(const r of rows){if(!hasMapPoint(r))continue;const key=pointKey(r)+'|'+r.tipo;if(!gmap.has(key))gmap.set(key,[]);gmap.get(key).push(r);}let matrix=svg.getScreenCTM();let scale=matrix?Math.abs(matrix.a):1;if(!scale||!Number.isFinite(scale))scale=1;let unit=1/scale;const keys=[...gmap.keys()];
  const coords=new Map();for(const key of keys){let r=gmap.get(key)[0],p=pointKey(r);if(!coords.has(p))coords.set(p,[]);coords.get(p).push(key);}
  for(const [p,ks] of coords){ks.sort();const r=gmap.get(ks[0])[0];if(ks.length>1){let g=S('g',{transform:`translate(${r.x} ${r.y}) scale(${unit})`,'pointer-events':'none'});g.append(S('line',{x1:-(ks.length-1)*15,y1:0,x2:(ks.length-1)*15,y2:0,stroke:'#718878','stroke-width':'1.4'}),S('circle',{r:2.5,fill:'#53695a',stroke:'white','stroke-width':'.8'}));markerLayer.append(g);}}
- for(const [key,rs] of gmap){const r=rs[0],type=r.tipo,regSet=new Set(rs.map(entryId)),active=selected&&regSet.has(selected),same=coords.get(pointKey(r)),offset=(same.indexOf(key)-(same.length-1)/2)*30;let m=S('g',{transform:`translate(${r.x+offset*unit} ${r.y}) scale(${unit})`,'data-marker':'1',role:'button',tabindex:'0','aria-label':regSet.size+' '+C.types[type]});const fill=colors[type];const shape=badgeShape(type,fill,active?'#173b25':fill);if(active)shape.setAttribute('stroke-width','2.7');m.append(shape);addGlyph(m,type,'#fff');if(regSet.size>1){let badge=S('circle',{cx:12,cy:-12,r:7,fill:'#fff',stroke:fill,'stroke-width':'1'});let tx=S('text',{x:12,y:-9.3,'font-size':'8','text-anchor':'middle',fill:'#20352b','font-weight':'bold'});tx.textContent=regSet.size;m.append(badge,tx);}let title=S('title');title.textContent=uniqueNorm(rs.map(r=>r.nombre)).join(' / ');m.append(title);const activate=e=>{e.stopPropagation();if(regSet.size===1){const reg=entryId(r);showDetail(reg,rows.filter(x=>entryId(x)===reg),false);}else showGroup(rs);};m.addEventListener('click',activate);m.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(e);}});markerLayer.append(m);}
+ for(const [key,rs] of gmap){const r=rs[0],type=r.tipo,regSet=new Set(rs.map(entryId)),active=selected&&regSet.has(selected),same=coords.get(pointKey(r)),offset=(same.indexOf(key)-(same.length-1)/2)*30;let m=S('g',{transform:`translate(${r.x+offset*unit} ${r.y}) scale(${unit})`,'data-marker':'1',role:'button',tabindex:'0','aria-label':regSet.size+' '+C.types[type]});const fill=colors[type];const shape=badgeShape(type,fill,active?'#173b25':fill);if(active)shape.setAttribute('stroke-width','2.7');m.append(shape);addGlyph(m,type,'#fff');if(regSet.size>1){let badge=S('circle',{cx:12,cy:-12,r:7,fill:'#fff',stroke:fill,'stroke-width':'1'});let tx=S('text',{x:12,y:-9.3,'font-size':'8','text-anchor':'middle',fill:'#20352b','font-weight':'bold'});tx.textContent=regSet.size;m.append(badge,tx);}let title=S('title');title.textContent=uniqueNorm(rs.map(r=>r.nombre)).join(' / ');m.append(title);const activate=e=>{e.stopPropagation();if(regSet.size===1){const reg=entryId(r);showDetail(reg,rows.filter(x=>entryId(x)===reg),false);}else showGroup(rs);};m.addEventListener('mpnaactivate',activate);m.addEventListener('click',e=>{if(e.detail===0)activate(e);});m.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(e);}});markerLayer.append(m);}
 }
 function showGroup(rs){selected='';const d=$('mpnaDetailBody');d.replaceChildren(E('h3','Establecimientos y espacios en esta ubicación'));for(const reg of new Set(rs.map(entryId))){let subset=rows.filter(r=>entryId(r)===reg);let b=E('button',subset[0].nombre+' · '+subset[0].espacio,'mpnaCompany');b.onclick=()=>showDetail(reg,subset,false);d.append(b);}$('mpnaDetail').hidden=false;$('mpnaDetail').scrollIntoView({block:'nearest'});}
 function showDetail(reg,rs,focus){selected=reg;let d=$('mpnaDetailBody');d.replaceChildren(E('h3',uniqueNorm(rs.map(r=>r.nombre)).join(' / ')),E('small','Registro '+rs[0].reg));const all=expandedRows().filter(r=>entryId(r)===reg),locations=new Map();for(const r of all){let k=r.sedeId||C.siteKey(r);if(!locations.has(k))locations.set(k,[]);locations.get(k).push(r);}for(const rr of locations.values()){let r=rr[0],loc=E('section',undefined,'mpnaLocation');const locationLabel=[r.municipio,r.provincia].filter(Boolean).join(' · ');if(locationLabel)loc.append(E('strong',locationLabel));if(uniqueNorm(rr.map(x=>x.nombre)).join(' / ')!==uniqueNorm(all.map(x=>x.nombre)).join(' / '))loc.append(E('small',uniqueNorm(rr.map(x=>x.nombre)).join(' / ')));loc.append(E('p',r.direccion)); let tags=E('div',undefined,'mpnaTags');for(const t of order(rr.map(x=>x.tipo))){let tag=E('span');tag.style.setProperty('--mpna-color',colors[t]);tag.append(typeIcon(t),document.createTextNode(C.types[t]));tags.append(tag);}loc.append(tags,E('small','Espacios asociados: '+uniqueNorm(rr.map(x=>x.espacio)).join(' / ')));if(hasMapPoint(r)){let a=E('a','Ver coordenadas en mapa externo');const [lat,lon]=Number.isFinite(r.lat)&&Number.isFinite(r.lon)?[r.lat,r.lon]:C.latlon(r.x,r.y);a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat.toFixed(6)+','+lon.toFixed(6));a.target='_blank';a.rel='noopener noreferrer';let center=E('button','Centrar establecimiento','mpnaButton');center.type='button';center.onclick=()=>{let w=18,h=w*baseView[3]/baseView[2];view=[r.x-w/2,r.y-h/2,w,h];drawView();};loc.append(a,center);}d.append(loc);}
