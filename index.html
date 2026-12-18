@@ -69,8 +69,25 @@
 <script src="correcciones-iniciales.js?v=20261214T145131Z"></script>
 <script src="cargar-correcciones.js?v=20261214T145131Z-ui1"></script>
 <script>
-window.RENPA_CARGAR_CORRECCIONES().catch(console.error).finally(function(){
- const s=document.createElement('script');s.src='js/public.js?v=20261218-mpn"js/tutorial.js?v=313"></script>
+(async function(){
+ const status=document.getElementById('homeLoading');
+ const report=e=>{console.error('AIS: arranque',e);status.hidden=false;status.textContent='No se ha podido cargar la cartografía. '+(e.message||'Comprueba los archivos publicados.');};
+ function loadScript(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(new Error('Falta el archivo '+url.split('?')[0]));document.body.appendChild(s);});}
+ try {
+  if(typeof DATOS==='undefined'||typeof GEO==='undefined')throw new Error('Faltan los datos cartográficos.');
+  const codes=Object.keys(DATOS);
+  const complete=()=>codes.every(c=>Object.prototype.hasOwnProperty.call(GEO,c));
+  for(const url of ["data/RENPA_geo-part-001.js?v=20261214T145131Z-part4", "data/RENPA_geo-part-002.js?v=20261214T145131Z-part4", "data/RENPA_geo-part-003.js?v=20261214T145131Z-part4", "data/RENPA_geo-part-004.js?v=20261214T145131Z-part4", "data/RENPA_geo-part-005.js?v=20261214T145131Z-part4"]){if(complete())break;await loadScript(url);}
+  if(!complete())throw new Error('La cartografía municipal está incompleta.');
+  try{await window.RENPA_CARGAR_CORRECCIONES();}catch(e){console.error('AIS: correcciones',e);}
+  await loadScript('js/public.js?v=20261218-mpn');
+  if(!status.hidden)throw new Error('No se pudo iniciar el visor. Comprueba js/public.js.');
+ } catch(e){report(e);}
+})();
+</script>
+
+
+<script src="js/tutorial.js?v=313"></script>
 <script>
 (()=>{
  const button=document.getElementById('shareApp13'), status=document.getElementById('shareAppStatus13');
