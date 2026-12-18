@@ -17,7 +17,7 @@
 
 AIS Andalucía es una herramienta digital concebida para facilitar la consulta y el análisis territorial de los espacios naturales protegidos de Andalucía y apoyar la planificación, la gestión y la dinamización socioeconómica de sus áreas de influencia.
 
-Integra en un único entorno información cartográfica de los **785 municipios andaluces**, las figuras de protección incluidas en el visor y los establecimientos de la Marca Parque Natural de Andalucía.
+Integra en un único entorno información cartográfica de los **785 municipios andaluces**, las figuras de protección incluidas en el visor y los establecimientos de la Marca Parque Natural.
 
 El visor web está orientado a la consulta desde ordenador, el análisis de superficies, la exploración cartográfica y el apoyo al trabajo técnico. No requiere instalar software ni crear una cuenta.
 
@@ -30,13 +30,13 @@ El visor web está orientado a la consulta desde ordenador, el análisis de supe
 | 📍 **Punto** | Identificar las figuras de protección de una ubicación a partir de coordenadas, del mapa o del GPS (con permiso del dispositivo). |
 | 🗺️ **Provincia** | Analizar la distribución territorial de los espacios protegidos y las superficies de ocupación. |
 | 🧭 **Explorar Andalucía** | Navegar por la cartografía y consultar las diferentes figuras de protección. |
-| 🍃 **Marca Parque Natural de Andalucía** | Localizar establecimientos y consultar sus productos y servicios certificados. |
+| 🍃 **Marca Parque Natural** | Localizar establecimientos y consultar sus productos y servicios certificados. |
 
 Las consultas territoriales incluyen filtros por figuras de protección, leyenda, control de capas y transparencia, mapas base y opciones de exportación CSV. También es posible guardar consultas favoritas en el dispositivo y compartir consultas territoriales.
 
-## Marca Parque Natural de Andalucía
+## Marca Parque Natural
 
-El módulo MPNA facilita el conocimiento de la distribución territorial de los establecimientos certificados y sirve de apoyo a las actuaciones de promoción, dinamización socioeconómica y captación de nuevas empresas.
+El módulo de la Marca Parque Natural facilita el conocimiento de la distribución territorial de los establecimientos certificados y sirve de apoyo a las actuaciones de promoción, dinamización socioeconómica y captación de nuevas empresas.
 
 | Categoría | Información disponible |
 | :--- | :--- |
@@ -60,14 +60,14 @@ Para trabajar en local, abre la carpeta del visor con Visual Studio Code y ejecu
 
 - Cartografía de la Red de Información Ambiental de Andalucía (**REDIAM**): espacios naturales protegidos, Red Natura 2000, reservas de la biosfera y ZEPIM.
 - Cartografía de términos municipales de Andalucía (**DERA**).
-- Listado de empresas, productos y servicios certificados de la Marca Parque Natural de Andalucía.
+- Listado de empresas, productos y servicios certificados de la Marca Parque Natural.
 
 La aplicación utiliza cartografía de trabajo derivada de estas fuentes, con correcciones documentadas y cálculos de intersección espacial. Los resultados tienen carácter informativo y de apoyo técnico: no sustituyen las delimitaciones oficiales ni la determinación jurídica de las Áreas de Influencia Socioeconómica. La delimitación de trabajo de la ZEC de Despeñaperros es provisional hasta su validación oficial.
 
 Consulta las fuentes originales en [REDIAM](https://www.juntadeandalucia.es/medioambiente/portal/acceso-rediam) y [DERA — Instituto de Estadística y Cartografía de Andalucía](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/).
 ## Información técnica
 
-Aplicación web desarrollada en HTML, CSS y JavaScript, publicada mediante GitHub Pages. Los datos cartográficos se preparan previamente mediante operaciones SIG y se distribuyen en archivos locales optimizados para la consulta. El catálogo MPNA se actualiza a través del repositorio de datos compartidos.
+Aplicación web desarrollada en HTML, CSS y JavaScript, publicada mediante GitHub Pages. Los datos cartográficos se preparan previamente mediante operaciones SIG y se distribuyen en archivos locales optimizados para la consulta. El catálogo de la Marca se actualiza a través del repositorio de datos compartidos.
 
 | Repositorio | Contenido |
 | :--- | :--- |
