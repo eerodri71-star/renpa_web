@@ -79,8 +79,8 @@
    vistaInicial();
  }
  function cambiarModo(nuevo, filtroInicial=''){
-   if(nuevo==='mpna'){document.activeElement.blur();limpiarBusqueda36();limpiarResultado36();registrarModo36(nuevo);modo=nuevo;document.getElementById('inicio').hidden=true;document.getElementById('visor').hidden=true;document.getElementById('homeBack').hidden=false;window.MPNA.open();return;}
-   window.MPNA?.close();
+   if(nuevo==='mpn'){document.activeElement.blur();limpiarBusqueda36();limpiarResultado36();registrarModo36(nuevo);modo=nuevo;document.getElementById('inicio').hidden=true;document.getElementById('visor').hidden=true;document.getElementById('homeBack').hidden=false;window.MPN.open();return;}
+   window.MPN?.close();
    document.activeElement.blur();limpiarBusqueda36();filtro20=filtroInicial;registrarModo36(nuevo);
    document.getElementById('inicio').hidden=true;document.getElementById('visor').hidden=false;document.getElementById('homeBack').hidden=false;
 
@@ -817,13 +817,13 @@ function descargar3(data,name,type){const a=el('a');a.href=URL.createObjectURL(n
  document.getElementById('homeLoading').hidden=true;
  // Una entrada de historial para el visor: Atrás vuelve al menú, no sale de la app.
  let restaurando36=false, volviendo36=false;
- const modos36=['municipio','espacio','punto','provincia','explorar','mpna'];
+ const modos36=['municipio','espacio','punto','provincia','explorar','mpn'];
  function urlInicio36(){const u=new URL(location.href);u.searchParams.delete('consulta');return u.href;}
  function registrarModo36(nuevo){
    if(restaurando36)return;
    try{const estado={renpa36:'visor',modo:nuevo};if(history.state?.renpa36==='visor')history.replaceState(estado,'',urlInicio36());else history.pushState(estado,'',urlInicio36());}catch(e){console.warn('RENPA: historial',e);}
  }
- function volverInicio36(){window.MPNA?.close();document.activeElement.blur();limpiarBusqueda36();limpiarResultado36();document.getElementById('visor').hidden=true;document.getElementById('inicio').hidden=false;document.getElementById('homeBack').hidden=true;document.getElementById('inicio').scrollTop=0;}
+ function volverInicio36(){window.MPN?.close();document.activeElement.blur();limpiarBusqueda36();limpiarResultado36();document.getElementById('visor').hidden=true;document.getElementById('inicio').hidden=false;document.getElementById('homeBack').hidden=true;document.getElementById('inicio').scrollTop=0;}
  document.getElementById('homeBack').onclick=()=>{volverInicio36();if(history.state?.renpa36==='visor'&&!volviendo36){volviendo36=true;history.back();}};
  window.addEventListener('popstate',ev=>{volviendo36=false;if(ev.state?.renpa36==='visor'&&modos36.includes(ev.state.modo)){restaurando36=true;try{cambiarModo(ev.state.modo);}finally{restaurando36=false;}}else volverInicio36();});
  const estadoInicial36=history.state, consultaInicial36=new URLSearchParams(location.search).get('consulta');
